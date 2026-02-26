@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alumni Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8fafc;
+            font-family: 'Inter', sans-serif;
+        }
+        .sidebar {
+            width: 220px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background-color: #0d6efd;
+            color: #fff;
+            padding-top: 1.5rem;
+        }
+        .sidebar a {
+            display: block;
+            color: #fff;
+            text-decoration: none;
+            padding: 0.8rem 1.5rem;
+            transition: background 0.2s;
+        }
+        .sidebar a:hover, .sidebar a.active {
+            background-color: #0b5ed7;
+        }
+        .content {
+            margin-left: 240px;
+            padding: 2rem;
+        }
+        .user-card {
+            border-radius: 12px;
+            transition: transform 0.2s;
+        }
+        .user-card:hover {
+            transform: translateY(-4px);
+        }
+        .placeholder-circle {
+            width: 80px;
+            height: 80px;
+            background-color: #dee2e6;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <a href="{{ url_for('dashboard') }}">Dashboard 𓃑</a>
+        <a href="{{ url_for('networking_hub') }}">Networking Hub 🔗</a>
+        <a href="{{ url_for('mentorship') }}">Find Advisor ⌕</a>
+        <a href="{{ url_for('logout') }}">Logout ➜]</a>
+      
+    </div>
+
+    <div class="content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

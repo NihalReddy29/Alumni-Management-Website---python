@@ -1,0 +1,248 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Alumni Dashboard</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", sans-serif;
+      background-color: #ffffffff;
+    }
+
+    .wrapper {
+      display: flex;
+      height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background-color: #0d6efd;
+      color: white;
+      width: 230px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .sidebar h2 {
+      font-size: 1.4rem;
+      margin-bottom: 30px;
+    }
+
+    .sidebar ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .sidebar ul li {
+      margin: 15px 0;
+    }
+
+    .sidebar ul li a {
+      color: white;
+      text-decoration: none;
+      font-weight: 500;
+      display: block;
+      padding: 8px;
+      border-radius: 5px;
+    }
+
+    .sidebar ul li a:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .logout-btn {
+      background: #d32f2f;
+      color: white;
+      padding: 10px;
+      text-align: center;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    /* Main area */
+    .main-content {
+      flex: 1;
+      padding: 20px 40px;
+      overflow-y: auto;
+    }
+
+    .header {
+      background: linear-gradient(90deg, #2f2fa2, #4c4cff);
+      color: white;
+      padding: 20px;
+      border-radius: 10px;
+      margin-bottom: 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 1.8rem;
+    }
+
+    .header p {
+      margin: 5px 0 0;
+      font-size: 1rem;
+    }
+
+    .search-bar {
+      margin-bottom: 25px;
+    }
+
+    .search-bar input {
+      padding: 10px;
+      width: 250px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      font-size: 1rem;
+    }
+
+    .search-bar button {
+      padding: 10px 15px;
+      background-color: #2fa7deff;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .search-bar button:hover {
+      background-color: #30b0ffff;
+    }
+
+    .user-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 20px;
+    }
+
+    .user-card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      text-align: center;
+      padding: 20px;
+      transition: transform 0.2s;
+    }
+
+    .user-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .user-card img {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin-bottom: 10px;
+    }
+
+    .user-card h3 {
+      margin: 10px 0 5px;
+      color: #333;
+    }
+
+    .user-card p {
+      color: #666;
+      font-size: 0.9rem;
+    }
+
+    .user-card a {
+      display: inline-block;
+      margin-top: 10px;
+      color: #009419ff;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .user-card a:hover {
+      text-decoration: underline;
+    }
+
+    .alert {
+      background: #d4edda;
+      color: #155724;
+      padding: 10px;
+      border-radius: 5px;
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrapper">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div>
+        <h2>IIIT Kottayam Alumni Portal</h2>
+        <ul>
+          <li><a href="{{ url_for('dashboard') }}">Dashboard 𓃑</a></li>
+          <li><a href="{{ url_for('mentorship') }}">Find Advisor 🔍︎</a></li>
+          <li><a href = "{{ url_for('networking_hub')}}">Networking Hub 🔗</a></li>
+          <li><a href="{{ url_for('edit_profile') }}">Edit Profile ✎</a></li>
+          <li><a href="{{ url_for('my_profile') }}">My Profile 👁</a></li>
+          <li><a href="{{url_for('ai_chat')}}">Chatbot</a></li>
+        </ul>
+      </div>
+      <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+    </aside>
+
+    <!-- Main content -->
+    <main class="main-content">
+      <div class="header">
+        <div>
+          <h1>Welcome, {{ current_user }} 🎉</h1>
+          <p>Role: {{ session['role'] }}</p>
+        </div>
+      </div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <div class="search-bar">
+        <form method="POST">
+          <input type="text" name="search" placeholder="Search users..." value="{{ search_query }}">
+          <button type="submit">Search</button>
+        </form>
+      </div>
+
+      <div class="user-grid">
+        {% for user in users %}
+        <div class="user-card">
+          <img src="{{ url_for('static', filename='profile_pics/' + (user['profile_pic'] or 'default.png')) }}" alt="Profile Picture">
+          <h3>{{ user['username'] }}</h3>
+          <p>{{ user['bio'] or "No bio available." }}</p>
+          <a href="{{ url_for('view_profile', username=user['username']) }}">View Profile 👁</a>
+        </div>
+        {% endfor %}
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Small script to confirm logout
+    document.querySelector('.logout-btn').addEventListener('click', function (e) {
+      if (!confirm("Are you sure you want to logout?")) {
+        e.preventDefault();
+      }
+    });
+  </script>
+</body>
+</html>
+
+{% endblock %}

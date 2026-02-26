@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card p-4">
+  <h2 class="mb-3">🎓 Find Advisor/Mentor</h2>
+
+  <form method="POST">
+    <div class="mb-3">
+      <label for="job_interest" class="form-label">Job Interest</label>
+      <select name="job_interest" class="form-select" required>
+        <option value="">-- Select Job --</option>
+        {% for job in job_options %}
+          <option value="{{ job }}" {% if job == selected_job %}selected{% endif %}>{{ job }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="mb-3">
+      <label for="skills" class="form-label">Your Skills</label>
+      <input type="text" name="skills" class="form-control" placeholder="e.g., Python, HTML, SQL">
+    </div>
+
+    <div class="mb-3">
+      <label for="goal" class="form-label">Your Goal</label>
+      <textarea name="goal" class="form-control" rows="2" placeholder="What do you want to achieve?"></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary w-100">Search Advisors/Mentors</button>
+  </form>
+
+  {% if alumni_list %}
+  <hr>
+  <h4 class="mt-4">👨‍🏫 Available Alumni Advisors/Mentors</h4>
+  <div class="row mt-3">
+    {% for alum in alumni_list %}
+      <div class="col-md-4">
+        <div class="card shadow-sm mb-3 p-3 text-center">
+          <img src="{{ url_for('static', filename='profile_pics/' ~ (alum['profile_pic'] or 'default.png')) }}" 
+               class="rounded-circle mb-2" width="80" height="80">
+          <h5>{{ alum['username'] }}</h5>
+          <p class="text-muted mb-1">{{ alum['job'] }}</p>
+          <p>{{ alum['skills'] }}</p>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

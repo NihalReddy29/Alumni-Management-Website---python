@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card p-4 shadow">
+  <h2 class="mb-3">💬 Mentorship Requests (Matching Your Job/Skills)</h2>
+
+  {% if requests %}
+  <form method="POST" class="mb-3 text-end">
+    <input type="hidden" name="action" value="clear">
+    <button type="submit" class="btn btn-danger btn-sm">
+      🧹 Clear All Requests
+    </button>
+  </form>
+
+  <div class="table-responsive">
+    <table class="table table-bordered table-hover align-middle">
+      <thead class="table-dark">
+        <tr class="text-center">
+          <th>Student</th>
+          <th>Skills</th>
+          <th>Job Interest</th>
+          <th>Goal</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for req in requests %}
+        <tr>
+          <td><strong>{{ req['username'] }}</strong></td>
+          <td>{{ req['skills'] }}</td>
+          <td>{{ req['job_interest'] }}</td>
+          <td>{{ req['goal'] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% else %}
+  <div class="alert alert-secondary text-center">
+    No mentorship requests match your profile yet.
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
